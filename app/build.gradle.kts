@@ -30,12 +30,14 @@ android {
         sourceCompatibility = JavaVersion.VERSION_11
         targetCompatibility = JavaVersion.VERSION_11
     }
+    androidResources { noCompress += "tflite" }
     buildFeatures {
         viewBinding = true
     }
 }
 
 dependencies {
+    implementation("com.google.ai.edge.litert:litert:2.1.0")
     implementation(libs.activity.ktx)
     implementation(libs.appcompat)
     implementation(libs.constraintlayout)

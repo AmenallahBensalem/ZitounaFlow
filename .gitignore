@@ -15,3 +15,16 @@
 local.properties
 /app/build
 /.idea
+
+# Local Firebase configuration (provided separately)
+/app/google-services.json
+# Integration downloads and runtime logs
+/integration/*.zip
+/integration/*.log
+/integration/*.err
+
+/integration/*.jar
+/integration/UrlProbe.java
+
+/integration/*.apk
+/integration/captures/

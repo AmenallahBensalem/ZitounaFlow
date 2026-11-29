@@ -57,6 +57,7 @@ public class LotDetailActivity extends BaseActivity {
         binding = ActivityLotDetailBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
         applyEdgeToEdge(binding.getRoot());
+        binding.btnOliveAnalysis.setOnClickListener(v -> startActivity(new Intent(this, com.example.zitounaproject.ai.OliveAnalysisActivity.class)));
 
         lotId = getIntent().getStringExtra(EXTRA_LOT_ID);
         if (lotId == null) {

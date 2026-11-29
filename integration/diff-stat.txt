@@ -1,0 +1,28 @@
+ .gitignore                                         |  13 ++
+ app/build.gradle.kts                               |   2 +
+ app/src/androidTest/assets/expected.json           |  62 ++++++++++
+ app/src/androidTest/assets/fixture.png             | Bin 0 -> 871154 bytes
+ app/src/androidTest/assets/personal_0.jpg          | Bin 0 -> 300379 bytes
+ app/src/androidTest/assets/personal_1.jpg          | Bin 0 -> 104922 bytes
+ app/src/androidTest/assets/personal_2.jpg          | Bin 0 -> 21930 bytes
+ .../zitounaproject/ai/DeviceInferenceTest.kt       | 134 ++++++++++++++++++++
+ app/src/main/AndroidManifest.xml                   |   4 +
+ app/src/main/assets/labels.txt                     |   2 +
+ app/src/main/assets/model_contract.json            |  82 +++++++++++++
+ app/src/main/assets/olive_model.tflite             | Bin 0 -> 12890883 bytes
+ .../com/example/zitounaproject/ai/DetectionCore.kt |  65 ++++++++++
+ .../zitounaproject/ai/OliveAnalysisActivity.kt     | 135 +++++++++++++++++++++
+ .../com/example/zitounaproject/ai/OliveDetector.kt | 115 ++++++++++++++++++
+ .../zitounaproject/ui/auth/OnboardingActivity.java |   1 +
+ .../ui/common/LotDetailActivity.java               |   1 +
+ app/src/main/res/layout/activity_lot_detail.xml    |   3 +
+ app/src/main/res/layout/activity_onboarding.xml    |   3 +
+ app/src/main/res/values/strings.xml                |  28 +++++
+ app/src/main/res/xml/olive_file_paths.xml          |   1 +
+ .../example/zitounaproject/ai/DetectionCoreTest.kt |  42 +++++++
+ gradle/gradle-daemon-jvm.properties                |  14 +--
+ integration/INTEGRATION_B.md                       |  67 ++++++++++
+ integration/build_local.ps1                        |  14 +++
+ integration/collect_device.py                      |  36 ++++++
+ integration/verify_static.py                       |  11 ++
+ 27 files changed, 823 insertions(+), 12 deletions(-)

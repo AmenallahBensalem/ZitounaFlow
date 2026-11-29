@@ -60,6 +60,8 @@ public class AccueilAgriculteurFragment extends Fragment {
         header = new HeaderActions(this, binding.btnNotifications, binding.txtBadge, binding.btnLogout);
         binding.btnDemanderCreneau.setOnClickListener(v ->
                 startActivity(new Intent(requireContext(), DemandeRdvActivity.class)));
+        binding.btnOliveAnalysis.setOnClickListener(v ->
+                startActivity(new Intent(requireContext(), com.example.zitounaproject.ai.OliveAnalysisActivity.class)));
         binding.txtVoirRdv.setOnClickListener(v -> openTab(R.id.nav_lots));
         binding.cardProchainRdv.setOnClickListener(v -> openTab(R.id.nav_rdv));
         binding.txtAvatar.setOnClickListener(v -> openTab(R.id.nav_profil));

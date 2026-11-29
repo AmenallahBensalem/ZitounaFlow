@@ -1,0 +1,17 @@
+{
+  "base_commit": "87007d82d568f76b16a16345891c6c0a4ce0f04e",
+  "branch": "feature/ia-olives-modele-B",
+  "apk": "D:\\ZitounaFlow\\zitounaCode\\integration\\ZitounaFlow-B-integrated-debug.apk",
+  "apk_sha256": "61bf1148ee5bd0b8fd55366a85655d2230c1c58ee87507d828bbb7b80bdc3111",
+  "model_sha256": "95e9be80dc400fbdf7118319d5cd416a07e7162182e61c99fe370a169b45d07b",
+  "tflite_uncompressed": true,
+  "unit_tests": 18,
+  "unit_failures": 0,
+  "firebase_config_in_git": false,
+  "instrumented_tests": 6,
+  "instrumented_failures": 0,
+  "normal_launcher_verified": true,
+  "gallery_verified": true,
+  "camera_full_resolution_verified": true,
+  "real_phone_tested": false
+}
