@@ -1,0 +1,14 @@
+[
+  {
+    "photo": "personal_0.jpg",
+    "displayed_result": "2 détections proposées : 2 saines, 0 défectueuses, 0 incertaines.\nPropositions expérimentales à vérifier. Les olives omises et les défauts internes ne sont pas évalués."
+  },
+  {
+    "photo": "personal_1.jpg",
+    "displayed_result": "18 détections proposées : 15 saines, 3 défectueuses, 11 incertaines.\nPropositions expérimentales à vérifier. Les olives omises et les défauts internes ne sont pas évalués."
+  },
+  {
+    "photo": "personal_2.jpg",
+    "displayed_result": "7 détections proposées : 5 saines, 2 défectueuses, 5 incertaines.\nPropositions expérimentales à vérifier. Les olives omises et les défauts internes ne sont pas évalués."
+  }
+]

@@ -20,11 +20,11 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 /** US-04 (connexion) et US-05 (mot de passe oublié) — maquette 2. */
 public class LoginActivity extends BaseActivity {
 
-    private static final String PREFS = "zitouna_prefs";
+    private static final String PREFS = "zitouna_prefs";//le nom de l'espace de stockage local dans lequel on va conserver les préférences.
     private static final String KEY_EMAIL = "email_memorise";
     private static final String KEY_ROLE = "role_memorise";
 
-    private ActivityLoginBinding binding;
+    private ActivityLoginBinding binding;//accéder aux éléments graphiques de l'écran de connexion.
     private SharedPreferences prefs;
     private final AuthRepository repository = new AuthRepository();
 
@@ -35,7 +35,8 @@ public class LoginActivity extends BaseActivity {
         setContentView(binding.getRoot());
         applyEdgeToEdge(binding.getRoot());
 
-        binding.toggleRole.check(R.id.btnRoleAgriculteur);
+        binding.toggleRole.check(R.id.btnRoleAgriculteur);//Lorsqu'un utilisateur ouvre l'écran pour
+        // la première fois, le rôle Agriculteur est sélectionné par défaut.
 
         // « Mémoriser ce terminal » : on pré-remplit l'e-mail et le profil choisis la dernière fois
         prefs = getSharedPreferences(PREFS, MODE_PRIVATE);
@@ -100,7 +101,7 @@ public class LoginActivity extends BaseActivity {
             prefs.edit().remove(KEY_EMAIL).remove(KEY_ROLE).apply();
         }
     }
-
+    //afficher une fenêtre permettant à l'utilisateur de demander la réinitialisation de son mot de passe.
     private void showResetDialog() {
         DialogResetPasswordBinding dialogBinding =
                 DialogResetPasswordBinding.inflate(LayoutInflater.from(this));

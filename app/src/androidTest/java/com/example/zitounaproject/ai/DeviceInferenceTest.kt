@@ -42,7 +42,7 @@ class DeviceInferenceTest {
    ins.runOnMainSync { views(activity.window.decorView).filterIsInstance<Button>().first { it.text==ctx.getString(com.example.zitounaproject.R.string.ai_analyze) }.performClick() }
    var message=""
    for(i in 0 until 300) {
-    ins.runOnMainSync { message=views(activity.window.decorView).filterIsInstance<TextView>().map { it.text.toString() }.firstOrNull { it.contains("détections proposées") || it.contains("reprenez") || it.contains("Reprenez") || it.contains("reprendre") || it.contains("impossible de conclure",ignoreCase=true) }?:"" }
+    ins.runOnMainSync { message=if(activity.findViewById<View>(com.example.zitounaproject.R.id.resultScreen).visibility==View.VISIBLE) activity.findViewById<TextView>(com.example.zitounaproject.R.id.resultSummary).text.toString() else "" }
     if(message.isNotEmpty())break;Thread.sleep(100)
    }
    assertTrue("No analysis outcome",message.isNotEmpty());ins.waitForIdleSync()
@@ -53,19 +53,72 @@ class DeviceInferenceTest {
   }
   File(reportDir(ctx),"qualitative.json").writeText(records.toString(2));ins.runOnMainSync { activity.finish() }
  }
- @Test fun navigateFromWelcome() {
+ @Test fun navigateFromRdv() {
   val ins=InstrumentationRegistry.getInstrumentation();val ctx=ins.targetContext
-  val welcome=ins.startActivitySync(Intent(ctx,com.example.zitounaproject.ui.auth.OnboardingActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+  val welcome=ins.startActivitySync(Intent(ctx,com.example.zitounaproject.ui.agriculteur.DemandeRdvActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
   ins.waitForIdleSync()
-  ins.uiAutomation.takeScreenshot().let { bitmap -> File(reportDir(ctx),"welcome.png").outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG,100,it) } }
+  ins.uiAutomation.takeScreenshot().let { bitmap -> File(reportDir(ctx),"rdv.png").outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG,100,it) } }
   val monitor=ins.addMonitor(OliveAnalysisActivity::class.java.name,null,false)
-  ins.runOnMainSync { welcome.findViewById<View>(com.example.zitounaproject.R.id.btnOliveAnalysis).performClick() }
+  ins.runOnMainSync { welcome.findViewById<View>(com.example.zitounaproject.R.id.btnSampleAnalyze).performClick() }
   val activity=ins.waitForMonitorWithTimeout(monitor,10000)
   assertNotNull("Analysis screen not reached",activity);ins.waitForIdleSync()
-  ins.uiAutomation.takeScreenshot().let { bitmap -> File(reportDir(ctx),"analysis.png").outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG,100,it) } }
-  ins.runOnMainSync { activity.finish();welcome.finish() }
+  ins.uiAutomation.takeScreenshot().let { bitmap -> File(reportDir(ctx),"scan.png").outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG,100,it) } }
+  val scan=activity as OliveAnalysisActivity
+  val file=File(ctx.cacheDir,"rdv_fixture.png")
+  ins.context.assets.open("fixture.png").use { input -> file.outputStream().use { input.copyTo(it) } }
+  ins.runOnMainSync { scan.loadImage(Uri.fromFile(file)) }
+  var ready=false
+  for(i in 0 until 200) {
+   ins.runOnMainSync { ready=scan.findViewById<View>(com.example.zitounaproject.R.id.scanUsePhoto).isEnabled }
+   if(ready)break;Thread.sleep(100)
+  }
+  assertTrue(ready)
+  ins.runOnMainSync { scan.findViewById<View>(com.example.zitounaproject.R.id.scanUsePhoto).performClick() }
+  var resultReady=false
+  for(i in 0 until 200) {
+   ins.runOnMainSync { resultReady=scan.findViewById<View>(com.example.zitounaproject.R.id.resultScreen).visibility==View.VISIBLE }
+   if(resultReady)break;Thread.sleep(100)
+  }
+  assertTrue(resultReady)
+  ins.runOnMainSync { scan.findViewById<View>(com.example.zitounaproject.R.id.resultUse).performClick() }
+  var returned=false
+  for(i in 0 until 200) {
+   ins.runOnMainSync { returned=welcome.findViewById<TextView>(com.example.zitounaproject.R.id.txtSampleResult).visibility==View.VISIBLE }
+   if(returned)break;Thread.sleep(100)
+  }
+  assertTrue("Analysis not returned to RDV draft",returned)
+  ins.runOnMainSync {
+   assertTrue(welcome.findViewById<TextView>(com.example.zitounaproject.R.id.txtSampleResult).text.toString().contains("non transmise"))
+   welcome.finish()
+  }
  }
 
+ @Test fun blockedPhotoDoesNotShowPurityOrAllowAssociation() {
+  val ins=InstrumentationRegistry.getInstrumentation();val ctx=ins.targetContext
+  val file=File(ctx.cacheDir,"blank_gray.png")
+  val blank=Bitmap.createBitmap(640,640,Bitmap.Config.ARGB_8888).apply { eraseColor(android.graphics.Color.GRAY) }
+  file.outputStream().use { blank.compress(Bitmap.CompressFormat.PNG,100,it) };blank.recycle()
+  val activity=ins.startActivitySync(Intent(ctx,OliveAnalysisActivity::class.java).putExtra(OliveAnalysisActivity.EXTRA_RETURN_SAMPLE,true).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) as OliveAnalysisActivity
+  ins.runOnMainSync { activity.loadImage(Uri.fromFile(file)) }
+  var ready=false
+  for(i in 0 until 200) {
+   ins.runOnMainSync { ready=activity.findViewById<View>(com.example.zitounaproject.R.id.scanUsePhoto).isEnabled }
+   if(ready)break;Thread.sleep(100)
+  }
+  assertTrue(ready)
+  ins.runOnMainSync { activity.findViewById<View>(com.example.zitounaproject.R.id.scanUsePhoto).performClick() }
+  var shown=false
+  for(i in 0 until 200) {
+   ins.runOnMainSync { shown=activity.findViewById<View>(com.example.zitounaproject.R.id.resultScreen).visibility==View.VISIBLE }
+   if(shown)break;Thread.sleep(100)
+  }
+  assertTrue(shown)
+  ins.runOnMainSync {
+   assertEquals(View.GONE,activity.findViewById<View>(com.example.zitounaproject.R.id.resultMetrics).visibility)
+   assertEquals(View.GONE,activity.findViewById<View>(com.example.zitounaproject.R.id.resultUse).visibility)
+   activity.finish()
+  }
+ }
  @Test fun profileExperimentalModel() {
   val ins=InstrumentationRegistry.getInstrumentation();val ctx=ins.targetContext
   val fixture=ins.context.assets.open("fixture.png").use { BitmapFactory.decodeStream(it) }
@@ -122,7 +175,7 @@ class DeviceInferenceTest {
   ins.runOnMainSync { views(activity.window.decorView).filterIsInstance<Button>().first { it.text=="Analyser la photo" }.performClick() }
   var resultText=""
   for(i in 0 until 200) {
-   ins.runOnMainSync { resultText=views(activity.window.decorView).filterIsInstance<TextView>().map { it.text.toString() }.firstOrNull { it.contains("détections proposées") }?:"" }
+   ins.runOnMainSync { resultText=if(activity.findViewById<View>(com.example.zitounaproject.R.id.resultScreen).visibility==View.VISIBLE) activity.findViewById<TextView>(com.example.zitounaproject.R.id.resultSummary).text.toString() else "" }
    if(resultText.isNotEmpty())break;Thread.sleep(100)
   }
   assertTrue("No displayed analysis result",resultText.isNotEmpty())

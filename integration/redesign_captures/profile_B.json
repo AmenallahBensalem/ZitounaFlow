@@ -1,0 +1,28 @@
+{
+  "environment": "Android emulator, not real phone",
+  "warmup": 2,
+  "repetitions": 5,
+  "inference_ms": [
+    294.6505,
+    311.965,
+    345.5257,
+    330.9109,
+    352.0691
+  ],
+  "analyze_ms": [
+    488.1329,
+    502.6888,
+    540.0148,
+    541.0104,
+    562.6086
+  ],
+  "process_pss_kib": [
+    272588,
+    283972,
+    287008,
+    272608,
+    283984
+  ],
+  "width": 960,
+  "height": 720
+}

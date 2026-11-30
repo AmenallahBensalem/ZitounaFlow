@@ -1,0 +1,6 @@
+--------- beginning of main
+11-29 12:52:51.941 16013 16244 I ZitounaOliveAI: B analysis detections=30 blocked=false inferenceMs=3939.754886
+11-29 12:53:16.909 16013 16266 I ZitounaOliveAI: B analysis detections=9 blocked=false inferenceMs=642.62802
+11-29 12:53:40.148 16013 16287 I ZitounaOliveAI: B analysis detections=6 blocked=false inferenceMs=404.495426
+11-29 14:00:53.352 16756 17385 I ZitounaOliveAI: B capture detections=0 displayed=0 blocked=false inferenceMs=478.551567
+11-29 14:41:32.484 18332 19245 I ZitounaOliveAI: B capture detections=24 displayed=18 blocked=false inferenceMs=552.87635

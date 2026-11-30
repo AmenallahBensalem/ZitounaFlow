@@ -3,6 +3,8 @@
     xmlns:tools="http://schemas.android.com/tools">
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-feature android:name="android.hardware.camera.any" android:required="false" />
     <!-- Sprint 5 : notifications Android (Android 13+) -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 

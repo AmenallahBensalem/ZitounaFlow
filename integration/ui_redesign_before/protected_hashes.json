@@ -1,0 +1,7 @@
+{
+  "app/src/main/assets/olive_model.tflite": "95e9be80dc400fbdf7118319d5cd416a07e7162182e61c99fe370a169b45d07b",
+  "app/src/main/assets/model_contract.json": "9a014f5043cd50a83ec7b6f73a84919a3c013a2c6a9b1b73156f14253e27f5c3",
+  "app/src/main/assets/labels.txt": "9283700a5a6c150154850a7de3a498d41b34dc6da6e4d5195b12e2fd011ebb96",
+  "app/src/main/java/com/example/zitounaproject/ai/OliveDetector.kt": "991bd7b16ec0f246bf60aeaeae2ddfcd887b21cda9548fe473d42070fdf763b8",
+  "app/src/main/java/com/example/zitounaproject/ai/DetectionCore.kt": "e22efb80bad8f4d50ebcbbdef76d0a26cadb9f23c72060c711cebffe36cd493c"
+}

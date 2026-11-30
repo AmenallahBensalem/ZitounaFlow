@@ -1,135 +1,264 @@
 package com.example.zitounaproject.ai
-import com.example.zitounaproject.R
-import com.example.zitounaproject.ui.common.BaseActivity
-import com.google.android.material.button.MaterialButton
-import androidx.core.content.ContextCompat
 
-import android.app.Activity
-import android.os.Bundle
+import android.Manifest
 import android.content.Intent
-import android.graphics.*
-import android.media.ExifInterface
+import android.content.pm.PackageManager
+import android.graphics.Bitmap
+import android.graphics.Matrix
 import android.net.Uri
-import android.provider.MediaStore
+import android.os.Bundle
+import android.os.SystemClock
 import android.view.View
 import android.widget.*
-import androidx.core.content.FileProvider
+import androidx.activity.OnBackPressedCallback
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.camera.core.*
+import androidx.camera.lifecycle.ProcessCameraProvider
+import androidx.camera.view.PreviewView
+import androidx.core.content.ContextCompat
+import androidx.core.view.WindowCompat
+import com.example.zitounaproject.R
+import com.example.zitounaproject.ui.common.BaseActivity
+import com.google.android.material.progressindicator.LinearProgressIndicator
 import java.io.File
+import java.util.Locale
 import java.util.concurrent.Executors
 
+/** UI only. Model B and its preprocessing/postprocessing are unchanged. */
 class OliveAnalysisActivity: BaseActivity() {
+    companion object {
+        const val EXTRA_SAMPLE_URI="olive_sample_uri"
+        const val EXTRA_RETURN_SAMPLE="return_olive_sample"
+        const val EXTRA_SUMMARY="olive_sample_summary"
+    }
     private val worker=Executors.newSingleThreadExecutor()
+    private var provider: ProcessCameraProvider?=null
+    private var camera: Camera?=null
+    private var capture: ImageCapture?=null
     private var photo: Bitmap?=null
-    private var capture: Uri?=null
-    private lateinit var canvas: ResultView
+    private var photoUri: Uri?=null
+    private var lastResult: Analysis?=null
+    private var torch=false
+    @Volatile private var busy=false
+    @Volatile private var scanning=true
+    @Volatile private var foreground=false
+    private var lastFrame=0L
+    private lateinit var preview: PreviewView
+    private lateinit var scan: View
+    private lateinit var resultScreen: ScrollView
     private lateinit var status: TextView
-    private lateinit var analyze: Button
-    private lateinit var camera: Button
-    private lateinit var gallery: Button
-    private lateinit var progress: ProgressBar
+    private lateinit var picture: ResultView
+    private val permission=registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        if(granted)startCamera() else permissionMissing()
+    }
+    private val gallery=registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if(uri!=null)loadImage(uri)
+    }
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        capture=savedInstanceState?.getString("capture")?.let(Uri::parse)
-        val root=LinearLayout(this).apply { orientation=LinearLayout.VERTICAL;setPadding(20,32,20,16);setBackgroundColor(ContextCompat.getColor(this@OliveAnalysisActivity,R.color.cream)) }
-        root.addView(TextView(this).apply { text=getString(R.string.ai_title);textSize=24f;setTextColor(ContextCompat.getColor(this@OliveAnalysisActivity,R.color.olive_700)) })
-        root.addView(TextView(this).apply { text=getString(R.string.ai_experimental);textSize=16f })
-        root.addView(MaterialButton(this).apply { text=getString(R.string.ai_back);setOnClickListener { finish() } })
-        val controls=LinearLayout(this).apply { orientation=LinearLayout.VERTICAL }
-        camera=MaterialButton(this).apply { text=getString(R.string.ai_camera);setOnClickListener { takePhoto() } }
-        gallery=MaterialButton(this).apply { text=getString(R.string.ai_gallery);setOnClickListener { startActivityForResult(Intent(Intent.ACTION_OPEN_DOCUMENT).apply { type="image/*";addCategory(Intent.CATEGORY_OPENABLE) },20) } }
-        controls.addView(camera,LinearLayout.LayoutParams(-1,-2));controls.addView(gallery,LinearLayout.LayoutParams(-1,-2));root.addView(controls)
-        progress=ProgressBar(this).apply { visibility=View.GONE;contentDescription=getString(R.string.ai_loading) };root.addView(progress)
-        canvas=ResultView(this);root.addView(canvas,LinearLayout.LayoutParams(-1,(360*resources.displayMetrics.density).toInt()))
-        status=TextView(this).apply { accessibilityLiveRegion=View.ACCESSIBILITY_LIVE_REGION_POLITE; text=getString(R.string.ai_choose);textSize=16f };root.addView(status)
-        analyze=MaterialButton(this).apply { text=getString(R.string.ai_analyze);isEnabled=false;setOnClickListener { runAnalysis() } };root.addView(analyze)
-        root.addView(TextView(this).apply { text=getString(R.string.ai_legend);textSize=13f })
-        val scroll=ScrollView(this).apply { addView(root) };setContentView(scroll);applyEdgeToEdge(scroll)
-    }
-    override fun onSaveInstanceState(out: Bundle) { capture?.let { out.putString("capture",it.toString()) };super.onSaveInstanceState(out) }
-    private fun takePhoto() {
-        try {
-            val folder=File(cacheDir,"captures").apply { mkdirs() };val file=File.createTempFile("olive_",".jpg",folder)
-            capture=FileProvider.getUriForFile(this,"$packageName.files",file)
-            val intent=Intent(MediaStore.ACTION_IMAGE_CAPTURE).putExtra(MediaStore.EXTRA_OUTPUT,capture)
-                .addFlags(Intent.FLAG_GRANT_WRITE_URI_PERMISSION or Intent.FLAG_GRANT_READ_URI_PERMISSION)
-            intent.clipData=android.content.ClipData.newRawUri(getString(R.string.ai_title),capture)
-            startActivityForResult(intent,10)
-        } catch(e:Exception) { status.text=getString(R.string.ai_camera_unavailable) }
-    }
-    @Deprecated("Compatibility with Activity photo intents")
-    override fun onActivityResult(requestCode: Int,resultCode: Int,data: Intent?) {
-        super.onActivityResult(requestCode,resultCode,data)
-        if(resultCode!=RESULT_OK)return
-        val uri=if(requestCode==10) capture else if(requestCode==20) data?.data else null
-        if(uri==null)return
-        loadImage(uri)
-    }
-    fun loadImage(uri: Uri) {
-        photo=null;canvas.clear()
-        setBusy(true);status.text=getString(R.string.ai_loading)
-        worker.execute {
-            try {
-                val options=BitmapFactory.Options().apply { inJustDecodeBounds=true }
-                contentResolver.openInputStream(uri).use { BitmapFactory.decodeStream(it,null,options) }
-                require(options.outWidth>0 && options.outHeight>0) { getString(R.string.ai_bad_image) }
-                var sample=1;while(maxOf(options.outWidth,options.outHeight)/sample>4096)sample*=2
-                val bitmap=contentResolver.openInputStream(uri).use { BitmapFactory.decodeStream(it,null,BitmapFactory.Options().apply { inSampleSize=sample;inPreferredConfig=Bitmap.Config.ARGB_8888 }) } ?: error(getString(R.string.ai_bad_image))
-                val orientation=contentResolver.openInputStream(uri).use { ExifInterface(it!!).getAttributeInt(ExifInterface.TAG_ORIENTATION,ExifInterface.ORIENTATION_NORMAL) }
-                val matrix=Matrix();when(orientation) {
-                    2 -> matrix.setScale(-1f,1f)
-                    3 -> matrix.setRotate(180f)
-                    4 -> matrix.setScale(1f,-1f)
-                    5 -> { matrix.setRotate(90f);matrix.postScale(-1f,1f) }
-                    6 -> matrix.setRotate(90f)
-                    7 -> { matrix.setRotate(-90f);matrix.postScale(-1f,1f) }
-                    8 -> matrix.setRotate(-90f)
-                }
-                val oriented=Bitmap.createBitmap(bitmap,0,0,bitmap.width,bitmap.height,matrix,true)
-                if(oriented!==bitmap)bitmap.recycle()
-                runOnUiThread { if(!isDestroyed) { photo=oriented;canvas.show(oriented,emptyList());status.text=getString(R.string.ai_ready);setBusy(false) } }
-            } catch(e:Exception) { runOnUiThread { if(!isDestroyed) { status.text=getString(R.string.ai_read_error);setBusy(false) } } }
+        setContentView(R.layout.activity_olive_analysis)
+        applyEdgeToEdge(findViewById(R.id.analysisRoot))
+        preview=findViewById(R.id.cameraPreview)
+        preview.implementationMode=PreviewView.ImplementationMode.COMPATIBLE
+        preview.scaleType=PreviewView.ScaleType.FILL_CENTER
+        scan=findViewById(R.id.scanScreen);resultScreen=findViewById(R.id.resultScreen)
+        status=findViewById(R.id.scanStatus);picture=findViewById(R.id.resultPhoto)
+        findViewById<View>(R.id.scanBack).setOnClickListener { finish() }
+        findViewById<View>(R.id.resultBack).setOnClickListener { showScan() }
+        findViewById<View>(R.id.resultRescan).setOnClickListener { showScan() }
+        findViewById<View>(R.id.scanGallery).setOnClickListener { gallery.launch(arrayOf("image/*")) }
+        findViewById<View>(R.id.scanPermission).setOnClickListener { permission.launch(Manifest.permission.CAMERA) }
+        findViewById<View>(R.id.scanCapture).setOnClickListener { takePhoto() }
+        findViewById<View>(R.id.scanUsePhoto).setOnClickListener { runAnalysis() }
+        findViewById<View>(R.id.scanFlash).setOnClickListener {
+            val active=camera
+            if(active?.cameraInfo?.hasFlashUnit()==true) {
+                torch=!torch;active.cameraControl.enableTorch(torch)
+                findViewById<View>(R.id.scanFlash).isSelected=torch
+            } else Toast.makeText(this,R.string.scan_flash_unavailable,Toast.LENGTH_SHORT).show()
         }
+        findViewById<View>(R.id.resultUse).setOnClickListener {
+            val value=lastResult?:return@setOnClickListener
+            if(value.blocked || value.detections.isEmpty())return@setOnClickListener
+            val summary=summaryText(value)
+            setResult(RESULT_OK,Intent().putExtra(EXTRA_SAMPLE_URI,photoUri.toString()).putExtra(EXTRA_SUMMARY,summary))
+            finish()
+        }
+        onBackPressedDispatcher.addCallback(this,object: OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() { if(!scanning)showScan() else finish() }
+        })
+        val initial=savedInstanceState?.getString(EXTRA_SAMPLE_URI)?:intent.getStringExtra(EXTRA_SAMPLE_URI)
+        if(initial!=null) {
+            // An existing sample is an analysis request, not a new camera session.
+            scanning=false
+            scan.visibility=View.GONE
+            loadImage(Uri.parse(initial),true)
+        } else showScan()
     }
-    private fun setBusy(busy: Boolean) { progress.visibility=if(busy) View.VISIBLE else View.GONE;camera.isEnabled=!busy;gallery.isEnabled=!busy;analyze.isEnabled=!busy && photo!=null }
-    private fun runAnalysis() {
-        val bitmap=photo?:return;setBusy(true);status.text=getString(R.string.ai_running)
+    override fun onStart() { super.onStart();foreground=true }
+    override fun onStop() { foreground=false;super.onStop() }
+    override fun onSaveInstanceState(outState: Bundle) {
+        photoUri?.let { outState.putString(EXTRA_SAMPLE_URI,it.toString()) }
+        super.onSaveInstanceState(outState)
+    }
+    private fun permissionMissing() {
+        status.setText(R.string.scan_permission)
+        findViewById<View>(R.id.scanPermission).visibility=View.VISIBLE
+        findViewById<View>(R.id.scanCapture).isEnabled=false
+    }
+    private fun showScan() {
+        scanning=true;lastResult=null;scan.visibility=View.VISIBLE;resultScreen.visibility=View.GONE
+        findViewById<View>(R.id.analysisRoot).setBackgroundColor(ContextCompat.getColor(this,R.color.olive_900))
+        WindowCompat.getInsetsController(window,window.decorView).isAppearanceLightStatusBars=false
+        status.setText(R.string.scan_wait)
+        if(ContextCompat.checkSelfPermission(this,Manifest.permission.CAMERA)==PackageManager.PERMISSION_GRANTED)startCamera()
+        else permissionMissing()
+    }
+    private fun startCamera() {
+        if(isDestroyed || !scanning)return
+        findViewById<View>(R.id.scanPermission).visibility=View.GONE
+        val future=ProcessCameraProvider.getInstance(this)
+        future.addListener({
+            if(isDestroyed || !scanning)return@addListener
+            try {
+                provider=future.get()
+                val displayRotation=preview.display?.rotation?:android.view.Surface.ROTATION_0
+                val p=Preview.Builder().setTargetRotation(displayRotation).build().also { it.setSurfaceProvider(preview.surfaceProvider) }
+                val shot=ImageCapture.Builder().setCaptureMode(ImageCapture.CAPTURE_MODE_MINIMIZE_LATENCY).setTargetRotation(displayRotation).build()
+                val frames=ImageAnalysis.Builder().setBackpressureStrategy(ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST).setTargetRotation(displayRotation).build()
+                frames.setAnalyzer(worker) { image ->
+                    var bitmap: Bitmap?=null
+                    try {
+                        val now=SystemClock.elapsedRealtime()
+                        if(busy || !scanning || !foreground || isDestroyed || now-lastFrame<1500)return@setAnalyzer
+                        lastFrame=now
+                        val original=image.toBitmap()
+                        val matrix=Matrix().apply { postRotate(image.imageInfo.rotationDegrees.toFloat()) }
+                        bitmap=Bitmap.createBitmap(original,0,0,original.width,original.height,matrix,true)
+                        if(bitmap!==original)original.recycle()
+                        val measured=OliveDetector(applicationContext).use { it.analyze(bitmap!!) }
+                        val counts=DetectionSummary.from(measured.detections)
+                        runOnUiThread {
+                            if(!isDestroyed && scanning && !busy && foreground)status.text=when {
+                                measured.blocked -> measured.message
+                                counts.total==0 -> getString(R.string.scan_live_empty)
+                                else -> getString(R.string.scan_live,counts.total,counts.healthyPercent,counts.defectivePercent)
+                            }
+                        }
+                    } catch(e:Exception) {
+                        android.util.Log.w("ZitounaOliveAI","Preview inference unavailable",e)
+                    } finally { bitmap?.recycle();image.close() }
+                }
+                provider?.unbindAll()
+                camera=provider?.bindToLifecycle(this,CameraSelector.DEFAULT_BACK_CAMERA,p,shot,frames)
+                capture=shot
+                findViewById<View>(R.id.scanCapture).isEnabled=!busy
+            } catch(e:Exception) {
+                capture=null;status.setText(R.string.scan_unavailable)
+                findViewById<View>(R.id.scanCapture).isEnabled=false
+                android.util.Log.e("ZitounaOliveAI","CameraX unavailable",e)
+            }
+        },ContextCompat.getMainExecutor(this))
+    }
+    private fun setBusy(value: Boolean) {
+        busy=value;findViewById<View>(R.id.analysisBusy).visibility=if(value)View.VISIBLE else View.GONE
+        findViewById<View>(R.id.scanGallery).isEnabled=!value
+        findViewById<View>(R.id.scanUsePhoto).isEnabled=!value && photo!=null
+        findViewById<View>(R.id.scanCapture).isEnabled=!value && capture!=null
+    }
+    private fun takePhoto() {
+        val shot=capture?:return
+        if(busy)return
+        setBusy(true)
+        shot.targetRotation=preview.display?.rotation?:android.view.Surface.ROTATION_0
+        val folder=File(cacheDir,"captures").apply { mkdirs() }
+        val file=File.createTempFile("capture_",".jpg",folder)
+        shot.takePicture(ImageCapture.OutputFileOptions.Builder(file).build(),ContextCompat.getMainExecutor(this),object: ImageCapture.OnImageSavedCallback {
+            override fun onImageSaved(output: ImageCapture.OutputFileResults) {
+                if(!isDestroyed)loadImage(Uri.fromFile(file),true)
+            }
+            override fun onError(error: ImageCaptureException) {
+                if(!isDestroyed) { setBusy(false);status.setText(R.string.scan_unavailable) }
+            }
+        })
+    }
+    fun loadImage(uri: Uri) { loadImage(uri,false) }
+    private fun loadImage(uri: Uri, analyzeImmediately: Boolean) {
+        if(!scanning && !analyzeImmediately)showScan()
+        photo=null;lastResult=null;photoUri=null
+        findViewById<View>(R.id.selectedSample).visibility=View.GONE
+        setBusy(true)
         worker.execute {
             try {
-                val result=OliveDetector(applicationContext).use { it.analyze(bitmap) }
-                android.util.Log.i("ZitounaOliveAI","B analysis detections=${result.rawDetections.size} blocked=${result.blocked} inferenceMs=${result.inferenceMs}")
-                runOnUiThread { if(!isDestroyed) {
-                    canvas.show(bitmap,result.detections)
-                    val uncertain=result.detections.count { it.uncertain }
-                    val healthy=result.detections.count { !it.uncertain && it.cls==0 }
-                    val bad=result.detections.count { !it.uncertain && it.cls==1 }
-                    status.text=if(result.blocked)result.message else getString(R.string.ai_result,result.detections.size,healthy,bad,uncertain,result.message)
+                val bitmap=OlivePhotoIO.read(applicationContext,uri)
+                val local=OlivePhotoIO.save(applicationContext,bitmap)
+                runOnUiThread {
+                    if(isDestroyed) { bitmap.recycle();return@runOnUiThread }
+                    photo=bitmap;photoUri=Uri.fromFile(local)
+                    findViewById<ImageView>(R.id.selectedPhoto).setImageBitmap(bitmap)
+                    findViewById<View>(R.id.selectedSample).visibility=View.VISIBLE
                     setBusy(false)
-                } }
+                    if(analyzeImmediately)runAnalysis()
+                }
             } catch(e:Exception) {
-                android.util.Log.e("ZitounaOliveAI","Local analysis failed",e)
-                runOnUiThread { if(!isDestroyed) { status.text=getString(R.string.ai_failed);setBusy(false) } }
+                runOnUiThread { if(!isDestroyed) {
+                    setBusy(false)
+                    if(scan.visibility==View.GONE) {
+                        Toast.makeText(this,R.string.sample_failure,Toast.LENGTH_LONG).show();finish()
+                    } else status.setText(R.string.sample_failure)
+                } }
             }
         }
     }
-    override fun onDestroy() { worker.shutdown();super.onDestroy() }
-}
-
-class ResultView(context: android.content.Context): View(context) {
-    private var photo: Bitmap?=null;private var boxes: List<Detection> =emptyList()
-    private val paint=Paint(Paint.ANTI_ALIAS_FLAG)
-    fun clear() { photo=null;boxes=emptyList();contentDescription=null;invalidate() }
-    fun show(bitmap: Bitmap,detections: List<Detection>) { photo=bitmap;boxes=detections;contentDescription=context.getString(R.string.ai_photo_description,detections.size);invalidate() }
-    override fun onDraw(canvas: Canvas) {
-        super.onDraw(canvas);val image=photo?:return
-        val scale=minOf(width.toFloat()/image.width,height.toFloat()/image.height)
-        val dx=(width-image.width*scale)/2;val dy=(height-image.height*scale)/2
-        paint.style=Paint.Style.FILL;canvas.drawBitmap(image,null,RectF(dx,dy,dx+image.width*scale,dy+image.height*scale),paint)
-        for(b in boxes) {
-            paint.color=if(b.uncertain) Color.rgb(230,140,0) else if(b.cls==0)Color.rgb(0,165,70) else Color.rgb(220,35,50)
-            paint.style=Paint.Style.STROKE;paint.strokeWidth=4f
-            canvas.drawRect(dx+b.left*scale,dy+b.top*scale,dx+b.right*scale,dy+b.bottom*scale,paint)
-            paint.style=Paint.Style.FILL;paint.textSize=28f
-            canvas.drawText(if(b.uncertain)context.getString(R.string.ai_uncertain) else if(b.cls==0)context.getString(R.string.ai_healthy) else context.getString(R.string.ai_defective),dx+b.left*scale,(dy+b.top*scale-5).coerceAtLeast(30f),paint)
+    private fun runAnalysis() {
+        val bitmap=photo?:return
+        if(busy)return
+        setBusy(true);scanning=false;provider?.unbindAll();capture=null
+        worker.execute {
+            try {
+                val measured=OliveDetector(applicationContext).use { it.analyze(bitmap) }
+                android.util.Log.i("ZitounaOliveAI","B capture detections=${measured.rawDetections.size} displayed=${measured.detections.size} blocked=${measured.blocked} inferenceMs=${measured.inferenceMs}")
+                runOnUiThread { if(!isDestroyed)showResult(bitmap,measured) }
+            } catch(e:Exception) {
+                android.util.Log.e("ZitounaOliveAI","Capture inference failed",e)
+                runOnUiThread { if(!isDestroyed) {
+                    setBusy(false)
+                    if(scan.visibility==View.GONE) {
+                        Toast.makeText(this,R.string.ai_failed,Toast.LENGTH_LONG).show();finish()
+                    } else { showScan();status.setText(R.string.ai_failed) }
+                } }
+            }
         }
     }
+    private fun summaryText(result: Analysis): String {
+        if(result.blocked)return result.message
+        val n=DetectionSummary.from(result.detections)
+        if(n.total==0)return getString(R.string.ai_none)
+        return getString(R.string.result_summary,n.total,n.healthy,n.defective,n.uncertain,result.message)
+    }
+    private fun showResult(bitmap: Bitmap,result: Analysis) {
+        lastResult=result;setBusy(false);scanning=false
+        scan.visibility=View.GONE;resultScreen.visibility=View.VISIBLE
+        findViewById<View>(R.id.analysisRoot).setBackgroundColor(ContextCompat.getColor(this,R.color.cream))
+        WindowCompat.getInsetsController(window,window.decorView).isAppearanceLightStatusBars=true
+        picture.show(bitmap,result.detections)
+        findViewById<TextView>(R.id.resultSummary).text=summaryText(result)
+        val counts=DetectionSummary.from(result.detections)
+        val meaningful=!result.blocked && counts.total>0
+        findViewById<View>(R.id.resultMetrics).visibility=if(meaningful)View.VISIBLE else View.GONE
+        if(meaningful) {
+            findViewById<TextView>(R.id.resultTotal).text=getString(R.string.result_total,counts.total)
+            findViewById<TextView>(R.id.resultPurity).text=String.format(Locale.getDefault(),"%.1f %%",counts.healthyPercent)
+            findViewById<TextView>(R.id.resultHealthy).text=getString(R.string.result_class_value,counts.healthyPercent,counts.healthy)
+            findViewById<TextView>(R.id.resultDefective).text=getString(R.string.result_class_value,counts.defectivePercent,counts.defective)
+            findViewById<LinearProgressIndicator>(R.id.healthyBar).progress=counts.healthyPercent!!.toInt()
+            findViewById<LinearProgressIndicator>(R.id.defectiveBar).progress=counts.defectivePercent!!.toInt()
+            findViewById<TextView>(R.id.resultUncertain).text=getString(R.string.result_uncertain,counts.uncertain)
+        }
+        val fromRdv=intent.getBooleanExtra(EXTRA_RETURN_SAMPLE,false)
+        findViewById<View>(R.id.resultUse).visibility=if(fromRdv && meaningful)View.VISIBLE else View.GONE
+        findViewById<View>(R.id.resultReturnNote).visibility=if(fromRdv)View.VISIBLE else View.GONE
+        resultScreen.post { resultScreen.smoothScrollTo(0,0) }
+    }
+    override fun onDestroy() { provider?.unbindAll();worker.shutdown();super.onDestroy() }
 }

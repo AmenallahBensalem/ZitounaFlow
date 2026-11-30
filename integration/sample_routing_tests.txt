@@ -1,0 +1,21 @@
+
+com.example.zitounaproject.ai.SampleRoutingTest:
+Error in noSampleStillOpensCameraAndCaptureReachesResult(com.example.zitounaproject.ai.SampleRoutingTest):
+java.lang.AssertionError: Camera capture did not reach result
+	at org.junit.Assert.fail(Assert.java:89)
+	at com.example.zitounaproject.ai.SampleRoutingTest.awaitUi(SampleRoutingTest.kt:31)
+	at com.example.zitounaproject.ai.SampleRoutingTest.noSampleStillOpensCameraAndCaptureReachesResult(SampleRoutingTest.kt:87)
+.
+
+Time: 54.106
+There was 1 failure:
+1) noSampleStillOpensCameraAndCaptureReachesResult(com.example.zitounaproject.ai.SampleRoutingTest)
+java.lang.AssertionError: Camera capture did not reach result
+	at org.junit.Assert.fail(Assert.java:89)
+	at com.example.zitounaproject.ai.SampleRoutingTest.awaitUi(SampleRoutingTest.kt:31)
+	at com.example.zitounaproject.ai.SampleRoutingTest.noSampleStillOpensCameraAndCaptureReachesResult(SampleRoutingTest.kt:87)
+
+FAILURES!!!
+Tests run: 2,  Failures: 1
+
+

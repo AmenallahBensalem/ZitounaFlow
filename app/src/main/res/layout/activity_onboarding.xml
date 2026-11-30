@@ -292,8 +292,5 @@
         android:textColor="@color/olive_700"
         android:textStyle="bold" />
 
-    <com.google.android.material.button.MaterialButton android:id="@+id/btnOliveAnalysis"
-        android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="16dp"
-        style="@style/Widget.Zitouna.Button.Outlined" android:text="@string/ai_title" />
     </LinearLayout>
 </ScrollView>

@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" android:id="@+id/analysisRoot" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@color/cream">
+    <FrameLayout android:id="@+id/scanScreen" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@color/olive_900">
+        <androidx.camera.view.PreviewView android:id="@+id/cameraPreview" android:layout_width="match_parent" android:layout_height="match_parent" />
+        <com.example.zitounaproject.ai.ScanFrameView android:layout_width="match_parent" android:layout_height="match_parent" android:importantForAccessibility="no" />
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_gravity="top" android:orientation="vertical" android:padding="16dp">
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
+                <ImageButton android:id="@+id/scanBack" android:layout_width="48dp" android:layout_height="48dp" android:background="@drawable/bg_scan_panel" android:src="@drawable/ic_arrow_back" app:tint="@color/white" android:contentDescription="@string/scan_close" />
+                <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginHorizontal="12dp" android:background="@drawable/bg_scan_panel" android:padding="10dp" android:gravity="center" android:text="@string/scan_title" android:textColor="@color/white" android:textSize="12sp" android:letterSpacing="0.08" android:textStyle="bold" />
+                <ImageButton android:id="@+id/scanFlash" android:layout_width="48dp" android:layout_height="48dp" android:background="@drawable/bg_scan_panel" android:src="@drawable/ic_scan_flash" android:contentDescription="@string/scan_flash" />
+            </LinearLayout>
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="center_horizontal" android:layout_marginTop="14dp" android:background="@drawable/bg_scan_chip" android:paddingHorizontal="20dp" android:paddingVertical="10dp" android:text="@string/scan_visible" android:textColor="@color/white" android:textSize="13sp" />
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:background="@drawable/bg_scan_panel" android:padding="12dp" android:text="@string/ai_experimental" android:textColor="@color/white" android:textSize="12sp" />
+        </LinearLayout>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_gravity="bottom" android:orientation="vertical" android:padding="16dp">
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:background="@drawable/bg_scan_panel" android:orientation="vertical" android:padding="16dp">
+                <TextView android:id="@+id/scanStatus" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/scan_wait" android:textColor="@color/white" android:textSize="16sp" android:textStyle="bold" android:accessibilityLiveRegion="polite" />
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="@string/scan_live_note" android:textColor="@color/gold_light" android:textSize="11sp" />
+                <com.google.android.material.button.MaterialButton android:id="@+id/scanPermission" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/scan_allow" android:visibility="gone" />
+            </LinearLayout>
+            <LinearLayout android:id="@+id/selectedSample" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="10dp" android:gravity="center_vertical" android:background="@drawable/bg_scan_panel" android:padding="8dp" android:orientation="horizontal" android:visibility="gone">
+                <ImageView android:id="@+id/selectedPhoto" android:layout_width="56dp" android:layout_height="56dp" android:scaleType="centerCrop" android:contentDescription="@string/scan_selected" />
+                <com.google.android.material.button.MaterialButton android:id="@+id/scanUsePhoto" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginStart="10dp" android:text="@string/ai_analyze" />
+            </LinearLayout>
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="16dp" android:orientation="horizontal" android:gravity="center">
+                <com.google.android.material.button.MaterialButton android:id="@+id/scanGallery" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="@string/scan_gallery" android:textSize="12sp" app:backgroundTint="@color/olive_900" app:icon="@drawable/ic_scan_gallery" />
+                <ImageButton android:id="@+id/scanCapture" android:layout_width="80dp" android:layout_height="80dp" android:layout_marginHorizontal="16dp" android:background="@drawable/bg_capture_button" android:padding="24dp" android:src="@drawable/ic_scan_camera" android:contentDescription="@string/scan_capture" />
+                <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:text="@string/scan_hint" android:textColor="@color/white" android:textSize="11sp" />
+            </LinearLayout>
+        </LinearLayout>
+    </FrameLayout>
+    <ScrollView android:id="@+id/resultScreen" android:layout_width="match_parent" android:layout_height="match_parent" android:fillViewport="true" android:visibility="gone">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="20dp">
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
+                <ImageButton android:id="@+id/resultBack" style="@style/Widget.Zitouna.IconButton" android:contentDescription="@string/result_back" android:src="@drawable/ic_arrow_back" />
+                <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginStart="12dp" android:text="@string/result_title" android:textAppearance="@style/TextAppearance.Zitouna.Headline" android:textSize="22sp" android:accessibilityHeading="true" />
+            </LinearLayout>
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="16dp" android:background="@drawable/bg_sample_placeholder" android:padding="14dp" android:text="@string/ai_experimental" android:textColor="@color/olive_900" android:textSize="13sp" />
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="20dp" android:text="@string/result_kicker" android:textAppearance="@style/TextAppearance.Zitouna.Overline" android:textSize="10sp" />
+            <com.example.zitounaproject.ai.ResultView android:id="@+id/resultPhoto" android:layout_width="match_parent" android:layout_height="240dp" android:layout_marginTop="10dp" android:contentDescription="@string/result_photo_label" />
+            <TextView android:id="@+id/resultSummary" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:textColor="@color/olive_900" android:textSize="14sp" android:accessibilityLiveRegion="polite" />
+            <LinearLayout android:id="@+id/resultMetrics" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:layout_marginTop="16dp">
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:background="@drawable/bg_cta" android:padding="20dp">
+                    <TextView android:id="@+id/resultTotal" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="@color/white" android:textSize="22sp" android:fontFamily="serif" />
+                    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="16dp" android:text="@string/result_purity" android:textColor="@color/gold_light" android:textSize="14sp" />
+                    <TextView android:id="@+id/resultPurity" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="@color/white" android:textSize="42sp" android:fontFamily="serif" />
+                    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/result_purity_note" android:textColor="@color/white" android:textSize="12sp" />
+                </LinearLayout>
+                <com.google.android.material.card.MaterialCardView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp">
+                    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:padding="18dp" android:orientation="vertical">
+                        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/result_healthy" android:textColor="@color/olive_700" />
+                        <TextView android:id="@+id/resultHealthy" android:layout_width="match_parent" android:layout_height="wrap_content" android:textSize="22sp" android:textColor="@color/olive_900" />
+                        <com.google.android.material.progressindicator.LinearProgressIndicator android:id="@+id/healthyBar" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" app:indicatorColor="@color/olive_700" android:importantForAccessibility="no" />
+                        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="18dp" android:text="@string/result_defective" android:textColor="@color/error" />
+                        <TextView android:id="@+id/resultDefective" android:layout_width="match_parent" android:layout_height="wrap_content" android:textSize="22sp" android:textColor="@color/ink" />
+                        <com.google.android.material.progressindicator.LinearProgressIndicator android:id="@+id/defectiveBar" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" app:indicatorColor="@color/error" android:importantForAccessibility="no" />
+                        <TextView android:id="@+id/resultUncertain" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="14dp" android:textAppearance="@style/TextAppearance.Zitouna.Body" android:textSize="12sp" />
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+            </LinearLayout>
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:text="@string/result_not_measured" android:textAppearance="@style/TextAppearance.Zitouna.Body" android:textSize="12sp" />
+            <com.google.android.material.button.MaterialButton android:id="@+id/resultRescan" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="16dp" android:text="@string/result_rescan" app:icon="@drawable/ic_scan_camera" />
+            <com.google.android.material.button.MaterialButton android:id="@+id/resultUse" style="@style/Widget.Zitouna.Button.Outlined" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/sample_return" android:visibility="gone" />
+            <TextView android:id="@+id/resultReturnNote" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/sample_return_note" android:textAppearance="@style/TextAppearance.Zitouna.Body" android:textSize="12sp" android:visibility="gone" />
+        </LinearLayout>
+    </ScrollView>
+    <FrameLayout android:id="@+id/analysisBusy" android:layout_width="match_parent" android:layout_height="match_parent" android:background="#E62A2C20" android:clickable="true" android:focusable="true" android:visibility="gone">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_gravity="center" android:gravity="center" android:orientation="vertical" android:padding="24dp">
+            <ProgressBar android:layout_width="48dp" android:layout_height="48dp" android:indeterminateTint="@color/gold" />
+            <TextView android:id="@+id/analysisBusyText" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="16dp" android:gravity="center" android:text="@string/scan_processing" android:textColor="@color/white" android:accessibilityLiveRegion="polite" />
+        </LinearLayout>
+    </FrameLayout>
+</FrameLayout>

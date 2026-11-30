@@ -18,7 +18,8 @@ import com.example.zitounaproject.ui.gestionnaire.GestionnaireMainActivity;
 /** Activité de base : affichage bord à bord, messages, redirection selon le rôle. */
 public abstract class BaseActivity extends AppCompatActivity {
 
-    /** Active l'affichage bord à bord et ajoute les marges des barres système à la vue racine. */
+    /** Active l'affichage bord à bord et ajoute les marges des barres système à la vue racine
+     * pour éviter que le contenu soit caché par les barres système ou le clavier. */
     protected void applyEdgeToEdge(View root) {
         EdgeToEdge.enable(this);
         ViewCompat.setOnApplyWindowInsetsListener(root, (v, insets) -> {

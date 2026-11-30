@@ -1,0 +1,9 @@
+
+com.example.zitounaproject.ExampleInstrumentedTest:.
+com.example.zitounaproject.ai.DeviceInferenceTest:......
+
+Time: 27.718
+
+OK (7 tests)
+
+

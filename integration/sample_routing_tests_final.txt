@@ -1,0 +1,8 @@
+
+com.example.zitounaproject.ai.SampleRoutingTest:..
+
+Time: 22.553
+
+OK (2 tests)
+
+

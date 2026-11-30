@@ -1,0 +1,27 @@
+{
+  "branch": "feature/ia-olives-modele-B",
+  "apk": "D:\\ZitounaFlow\\zitounaCode\\integration\\ZitounaFlow-B-rdv-scan-debug.apk",
+  "apk_sha256": "bbeb29ee82c35bd523dbcd0b81decf2f31c26e290d89a5226e28319f922c106a",
+  "protected_model_files_unchanged": true,
+  "unit_tests": 20,
+  "unit_failures": 0,
+  "instrumented_tests": 7,
+  "instrumented_success": true,
+  "manual_device": "emulator-5556 Pixel_7 API 34",
+  "phone_real_tested": false,
+  "rdv_gallery_scan_result_return_verified": true,
+  "camerax_capture_zero_detections_verified": true,
+  "external_camera_size": [
+    1440,
+    1920
+  ],
+  "permission_dialog": "System permissioncontroller crashed; permission granted through adb for emulator validation",
+  "selected_sample_example": {
+    "displayed_detections": 18,
+    "healthy_proposed": 15,
+    "defective_proposed": 3,
+    "uncertain_included": 11,
+    "healthy_ratio_percent": 83.33333333333333
+  },
+  "association": "local RDV draft only, not sent to Firestore"
+}

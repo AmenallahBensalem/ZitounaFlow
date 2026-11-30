@@ -516,6 +516,25 @@
             android:textSize="11sp" />
     </LinearLayout>
 
+    <com.google.android.material.card.MaterialCardView
+        android:id="@+id/cardSampling" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="20dp">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="18dp">
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/sample_title" android:textAppearance="@style/TextAppearance.Zitouna.Headline" android:textSize="20sp" android:accessibilityHeading="true" />
+            <TextView android:id="@+id/txtSampleBadge" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:background="@drawable/bg_sample_placeholder" android:paddingHorizontal="12dp" android:paddingVertical="6dp" android:text="@string/sample_empty" android:textColor="@color/olive_700" android:textStyle="bold" android:textSize="11sp" />
+            <FrameLayout android:layout_width="match_parent" android:layout_height="180dp" android:layout_marginTop="12dp" android:background="@drawable/bg_sample_placeholder">
+                <ImageView android:id="@+id/imgSample" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="centerCrop" android:contentDescription="@string/sample_photo" />
+                <TextView android:id="@+id/txtSamplePlaceholder" android:layout_width="match_parent" android:layout_height="match_parent" android:padding="24dp" android:gravity="center" android:text="@string/sample_hint" android:textColor="@color/olive_700" android:drawableTop="@drawable/ic_leaf" />
+                <ProgressBar android:id="@+id/sampleProgress" android:layout_width="40dp" android:layout_height="40dp" android:layout_gravity="center" android:visibility="gone" />
+            </FrameLayout>
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:layout_marginTop="8dp">
+                <com.google.android.material.button.MaterialButton android:id="@+id/btnSampleCamera" style="@style/Widget.Zitouna.Button.Outlined" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginEnd="4dp" android:text="@string/sample_camera" android:textSize="12sp" app:icon="@drawable/ic_scan_camera" />
+                <com.google.android.material.button.MaterialButton android:id="@+id/btnSampleGallery" style="@style/Widget.Zitouna.Button.Outlined" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginStart="4dp" android:text="@string/sample_gallery" android:textSize="12sp" app:icon="@drawable/ic_scan_gallery" />
+            </LinearLayout>
+            <TextView android:id="@+id/txtSampleResult" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:textAppearance="@style/TextAppearance.Zitouna.Body" android:accessibilityLiveRegion="polite" android:visibility="gone" />
+            <com.google.android.material.button.MaterialButton android:id="@+id/btnSampleAnalyze" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="@string/sample_launch" android:textSize="14sp" app:backgroundTint="@color/gold_dark" app:icon="@drawable/ic_ai" />
+        </LinearLayout>
+    </com.google.android.material.card.MaterialCardView>
+
     <com.google.android.material.textfield.TextInputLayout
         android:id="@+id/inputRemarque"
         android:layout_width="match_parent"
